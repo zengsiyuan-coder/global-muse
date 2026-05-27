@@ -184,7 +184,17 @@ function CountrySelector({
   );
 }
 
-export default function ControlPanel() {
+export default function ControlPanel({
+  onLaunch,
+  isGenerating,
+}: {
+  onLaunch: (data: {
+    countries: string[];
+    gender: Gender;
+    optionalPrompt: string;
+  }) => void;
+  isGenerating: boolean;
+}) {
   const [gender, setGender] = useState<Gender>("female");
   const [prompt, setPrompt] = useState("");
   const [selectedCountries, setSelectedCountries] = useState<Set<string>>(
@@ -222,7 +232,11 @@ export default function ControlPanel() {
   }, []);
 
   const handleLaunch = () => {
-    console.log("Launch:", { gender, prompt, countries: [...selectedCountries] });
+    onLaunch({
+      countries: [...selectedCountries],
+      gender,
+      optionalPrompt: prompt,
+    });
   };
 
   return (
@@ -245,10 +259,10 @@ export default function ControlPanel() {
         <button
           type="button"
           onClick={handleLaunch}
-          disabled={selectedCountries.size === 0}
+          disabled={selectedCountries.size === 0 || isGenerating}
           className="w-full rounded-md bg-[#1A1A1A] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2A2A2A] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Launch Generation
+          {isGenerating ? "Generating..." : "Launch Generation"}
         </button>
       </div>
     </div>
