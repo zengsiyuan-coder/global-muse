@@ -1,5 +1,6 @@
-import { readFile } from "fs/promises";
+import { readFile, writeFile, mkdir } from "fs/promises";
 import path from "path";
+import fs from "fs";
 
 const FEISHU_BASE = "https://open.feishu.cn/open-apis";
 const MAX_RETRIES = 3;
@@ -18,6 +19,8 @@ async function withRetry<T>(fn: () => Promise<T>, label: string): Promise<T> {
   }
   throw new Error("Unreachable");
 }
+
+// ─── Token Management ───
 
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
@@ -54,6 +57,8 @@ export async function getTenantToken(): Promise<string> {
   return cachedToken.token;
 }
 
+// ─── Image Upload ───
+
 export async function uploadImage(filePath: string): Promise<string> {
   return withRetry(async () => {
     const token = await getTenantToken();
@@ -84,12 +89,51 @@ export async function uploadImage(filePath: string): Promise<string> {
   }, "uploadImage");
 }
 
+// ─── Card Data Store (in-memory, keyed by messageId) ───
+
 export interface CardCountry {
   code: string;
   name: string;
   nameEn: string;
   imageKey: string;
 }
+
+export interface CardMeta {
+  items: CardCountry[];
+  gender: string;
+  batchIndex: number;
+  totalBatches: number;
+}
+
+const STORE_DIR = path.join(process.cwd(), ".card-store");
+const STORE_FILE = path.join(STORE_DIR, "cards.json");
+
+function readStore(): Record<string, CardMeta> {
+  try {
+    const raw = fs.readFileSync(STORE_FILE, "utf-8");
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+function writeStore(store: Record<string, CardMeta>) {
+  fs.mkdirSync(STORE_DIR, { recursive: true });
+  fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2));
+}
+
+export function saveCardData(messageId: string, meta: CardMeta) {
+  const store = readStore();
+  store[messageId] = meta;
+  writeStore(store);
+}
+
+export function getCardData(messageId: string): CardMeta | undefined {
+  const store = readStore();
+  return store[messageId];
+}
+
+// ─── Card JSON Builder (with Regenerate buttons) ───
 
 function buildCardJson(
   batch: CardCountry[],
@@ -102,6 +146,7 @@ function buildCardJson(
 
   for (let i = 0; i < batch.length; i += 3) {
     const chunk = batch.slice(i, i + 3);
+
     const columns = chunk.map((item) => ({
       tag: "column",
       width: "weighted",
@@ -119,6 +164,21 @@ function buildCardJson(
           tag: "markdown",
           content: `**${item.name}**\n${item.nameEn}`,
           text_align: "center",
+        },
+        {
+          tag: "button",
+          text: { tag: "plain_text", content: `🔄 Redo` },
+          type: "default",
+          behaviors: [
+            {
+              type: "callback",
+              value: {
+                action: "regenerate",
+                code: item.code,
+                gender,
+              },
+            },
+          ],
         },
       ],
     }));
@@ -155,12 +215,14 @@ function buildCardJson(
   };
 }
 
+// ─── Send Card & Return messageId ───
+
 export async function sendBatchCard(
   batch: CardCountry[],
   gender: string,
   batchIndex: number,
   totalBatches: number
-): Promise<void> {
+): Promise<string> {
   return withRetry(async () => {
     const token = await getTenantToken();
     const card = buildCardJson(batch, gender, batchIndex, totalBatches);
@@ -181,10 +243,57 @@ export async function sendBatchCard(
       }
     );
 
-    const data = (await res.json()) as { code: number; msg: string };
+    const data = (await res.json()) as {
+      code: number;
+      msg: string;
+      data?: { message_id: string };
+    };
 
     if (data.code !== 0) {
       throw new Error(`Feishu send error: ${data.msg}`);
     }
+
+    const messageId = data.data?.message_id ?? "";
+
+    if (messageId) {
+      saveCardData(messageId, { items: batch, gender, batchIndex, totalBatches });
+    }
+
+    return messageId;
   }, "sendBatchCard");
+}
+
+// ─── Update Existing Card ───
+
+export async function updateMessageCard(
+  messageId: string,
+  batch: CardCountry[],
+  gender: string,
+  batchIndex: number,
+  totalBatches: number
+): Promise<void> {
+  return withRetry(async () => {
+    const token = await getTenantToken();
+    const card = buildCardJson(batch, gender, batchIndex, totalBatches);
+
+    const res = await fetch(`${FEISHU_BASE}/im/v1/messages/${messageId}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        msg_type: "interactive",
+        content: JSON.stringify(card),
+      }),
+    });
+
+    const data = (await res.json()) as { code: number; msg: string };
+
+    if (data.code !== 0) {
+      throw new Error(`Feishu update card error: ${data.msg}`);
+    }
+
+    saveCardData(messageId, { items: batch, gender, batchIndex, totalBatches });
+  }, "updateMessageCard");
 }
