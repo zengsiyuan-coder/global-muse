@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 export interface LogEntry {
-  type: "log" | "error" | "progress" | "done";
+  type: "log" | "error" | "progress" | "done" | "cancelled";
   time?: string;
   msg?: string;
   current?: number;
@@ -13,7 +13,7 @@ export interface LogEntry {
   failed?: number;
 }
 
-export default function LogConsole({ logs }: { logs: LogEntry[] }) {
+export default function LogConsole({ logs, isGenerating: isRunning }: { logs: LogEntry[]; isGenerating: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,7 +22,6 @@ export default function LogConsole({ logs }: { logs: LogEntry[] }) {
     }
   }, [logs]);
 
-  const isRunning = logs.length > 0 && !logs.some((l) => l.type === "done");
   const lastProgress = [...logs].reverse().find((l) => l.type === "progress");
 
   return (
@@ -40,7 +39,7 @@ export default function LogConsole({ logs }: { logs: LogEntry[] }) {
           <span className="text-xs text-stone-400">
             {isRunning
               ? `running${lastProgress ? ` (${lastProgress.current}/${lastProgress.total})` : ""}`
-              : logs.some((l) => l.type === "done")
+              : logs.some((l) => l.type === "cancelled") ? "cancelled" : logs.some((l) => l.type === "done")
                 ? "complete"
                 : "standby"}
           </span>

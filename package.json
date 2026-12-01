@@ -2,11 +2,20 @@
   "name": "global-muse",
   "version": "0.1.0",
   "private": true,
+  "description": "AI portrait and image generation for live-effect icons, powered by OpenAI GPT Image, with batch generation, a local gallery, Redo and cancellation.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zengsiyuan-coder/global-muse.git"
+  },
+  "homepage": "https://siyuan-portfolio.com/projects#tools/global-muse",
+  "keywords": ["ai", "image-generation", "ai-image-generation", "text-to-image", "generative-ai", "openai", "gpt-image", "gpt-image-2", "portrait-generation", "creative-tools", "effect-house", "nextjs", "typescript", "self-hosted", "batch-processing"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test scripts/generate.test.mjs"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "^1.66.0",
