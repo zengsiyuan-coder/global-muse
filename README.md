@@ -1,8 +1,8 @@
-# Global Muse
+# Global Muse · AI Portrait & Image Generator
 
 面向直播特效 Icon 制作的 AI 人物素材生成工具。
 
-An AI portrait workflow for live-effect icon production, with batch generation, a local image gallery, and parameter-based Redo.
+A self-hosted AI image generation tool for portrait assets and live-effect icons, powered by OpenAI GPT Image. Generate batches, browse a local gallery, reuse saved settings with Redo, and cancel generation. Bring your own OpenAI API key.
 
 将反复挑选模特、修改描述和整理素材的操作，收进一个网页：配置生成条件，批量生成，在图片库筛选、下载或重做。它负责准备人物素材；特效叠加、展示截图和最终 Icon 制作仍在 Effect House 等后续工具中完成。
 
