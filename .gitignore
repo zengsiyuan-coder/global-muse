@@ -32,9 +32,18 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # card store (runtime)
 /.card-store
+/.image-store
+
+# local production assets and machine recovery notes
+/public/icons/
+/public/icons-male-facepaint/
+/public/videos/
+/RECOVERY.md
+/scripts/gender-swap.mjs
 
 # vercel
 .vercel

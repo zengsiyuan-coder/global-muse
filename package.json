@@ -2,11 +2,20 @@
   "name": "global-muse",
   "version": "0.1.0",
   "private": true,
+  "description": "AI portrait generation workflow for live-effect icons, with batch generation, a local gallery and parameter-based Redo.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zengsiyuan-coder/global-muse.git"
+  },
+  "homepage": "https://siyuan-portfolio.com/projects#tools/global-muse",
+  "keywords": ["ai", "portrait-generation", "image-generation", "effect-house", "creative-tools", "nextjs"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test scripts/generate.test.mjs"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "^1.66.0",
