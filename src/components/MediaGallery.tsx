@@ -7,7 +7,7 @@ import { SCENES } from "@/data/scenes";
 import { SHOTS } from "@/data/shots";
 
 export interface MediaItem {
-  type: "image" | "video";
+  type: "image";
   url: string;
   country?: string;
   filename?: string;
@@ -59,29 +59,23 @@ export default function MediaGallery({ items, isLoading, isGenerating, redoingUr
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
           {items.slice(0, visibleCount).map(item => (
             <article key={item.url} className="overflow-hidden rounded-lg border border-stone-200 bg-white">
-              {item.type === "image" ? (
-                <button type="button" aria-label={`放大查看 ${item.filename ?? item.country ?? "图片"}`}
-                  onClick={() => { setPreview(item); dialogRef.current?.showModal(); }}
-                  className="block w-full cursor-zoom-in bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-stone-900">
-                  <img src={item.url} alt={item.country ?? item.filename ?? "生成的照片"}
-                    loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
-                </button>
-              ) : (
-                <video src={item.url} controls muted loop playsInline className="aspect-square w-full object-cover" />
-              )}
+              <button type="button" aria-label={`放大查看 ${item.filename ?? item.country ?? "图片"}`}
+                onClick={() => { setPreview(item); dialogRef.current?.showModal(); }}
+                className="block w-full cursor-zoom-in bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-stone-900">
+                <img src={item.url} alt={item.country ?? item.filename ?? "生成的照片"}
+                  loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+              </button>
               <div className="p-3">
-                <p title={item.filename} className="truncate text-sm font-medium text-stone-800">{item.country ?? item.filename ?? "视频"}</p>
-                <p className="mt-1 truncate text-xs text-stone-500">{item.type === "image" ? settingsLabel(item.params) : "视频"}</p>
+                <p title={item.filename} className="truncate text-sm font-medium text-stone-800">{item.country ?? item.filename ?? "图片"}</p>
+                <p className="mt-1 truncate text-xs text-stone-500">{settingsLabel(item.params)}</p>
                 <div className="mt-3 flex items-center gap-2">
                   <a href={`${item.url}?download=1`} download={item.filename ?? true}
                     className="rounded-md border border-stone-200 px-3 py-1.5 text-xs hover:bg-stone-50">下载</a>
-                  {item.type === "image" && (
-                    <button type="button" onClick={() => redoingUrl === item.url && onCancel ? onCancel() : onRedo(item)} disabled={isGenerating && !(redoingUrl === item.url && onCancel)}
-                      title={redoingUrl === item.url && onCancel ? "取消这次重新生成；已提交的任务仍可能计费" : item.params ? "沿用原参数生成一张新照片，不替换原图" : "使用左侧当前参数生成一张新照片，请只选择一个地区"}
-                      className="flex-1 rounded-md bg-stone-900 px-2 py-1.5 text-xs font-medium text-white hover:bg-stone-700 disabled:opacity-40">
-                      {redoingUrl === item.url ? onCancel ? "取消 Redo" : "生成中…" : item.params ? "Redo · 沿用原参数" : "Redo · 使用当前设置"}
-                    </button>
-                  )}
+                  <button type="button" onClick={() => redoingUrl === item.url && onCancel ? onCancel() : onRedo(item)} disabled={isGenerating && !(redoingUrl === item.url && onCancel)}
+                    title={redoingUrl === item.url && onCancel ? "取消这次重新生成；已提交的任务仍可能计费" : item.params ? "沿用原参数生成一张新照片，不替换原图" : "使用左侧当前参数生成一张新照片，请只选择一个地区"}
+                    className="flex-1 rounded-md bg-stone-900 px-2 py-1.5 text-xs font-medium text-white hover:bg-stone-700 disabled:opacity-40">
+                    {redoingUrl === item.url ? onCancel ? "取消 Redo" : "生成中…" : item.params ? "Redo · 沿用原参数" : "Redo · 使用当前设置"}
+                  </button>
                 </div>
               </div>
             </article>

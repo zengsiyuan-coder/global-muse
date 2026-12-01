@@ -8,7 +8,7 @@ An AI portrait workflow for live-effect icon production, with batch generation, 
 
 [查看完整项目案例与操作演示](https://siyuan-portfolio.com/projects#tools/global-muse)
 
-![Global Muse 网页界面](https://siyuan-portfolio.com/projects/global-muse/interface.webp)
+![Global Muse 图片生成界面：首次运行时图片库为空](docs/images/interface.png)
 
 ## 项目背景
 
@@ -23,7 +23,7 @@ An AI portrait workflow for live-effect icon production, with batch generation, 
 - 图片生成和 Redo 期间可以取消，停止后续批次并中断当前请求。模型服务商已经接收的请求仍可能执行、计费，取消不代表退款。
 - 当前提示词要求在最高发丝到画面顶边之间预留约 30% 的画面高度，便于后续展示头戴特效。这是生成引导，不是精确排版保证；留白开关尚未实现。
 
-**视频状态：** 仓库保留实验性的 Seedance 接口与界面，未完成当前环境的实际生成验证。万相 3.0 尚未接入。当前可用主流程为图片生成；飞书回传已暂停，图片生成不需要飞书账号。
+当前版本专注于图片生成。飞书回传已暂停，图片生成不需要飞书账号。
 
 ## 本地启动
 
@@ -58,12 +58,10 @@ npm run start -- --hostname 127.0.0.1
 | 配置 / 目录 | 用途 |
 | --- | --- |
 | `OPENAI_API_KEY` | 图片流程必需，仅由服务器读取 |
-| `ARK_API_KEY` | 可选，实验性的旧视频接口使用 |
 | `public/icons/` | 本地生成的图片与图片库素材 |
 | `.image-store/` | 图片的生成参数及提示词，用于复用和 Redo |
-| `public/videos/` | 实验性视频流程保存的文件 |
 
-迁移或备份时，应将图片与 `.image-store/` 一起保留，否则旧图可能无法恢复原参数。生产图片、视频与参数记录不随当前源码版本分发，首次运行的图片库为空。历史版本仍可能含有早期图片；移出当前版本不等于删除历史提交。
+迁移或备份时，应将图片与 `.image-store/` 一起保留，否则旧图可能无法恢复原参数。生产素材与参数记录不随当前源码版本分发，首次运行的图片库为空。历史版本仍可能含有早期图片；移出当前版本不等于删除历史提交。
 
 真实配置写入 `.env.local`，不要提交 `.env`、`.env.local`、密钥、访问令牌或带凭证的 Git 地址，也不要给密钥加 `NEXT_PUBLIC_` 前缀。`.env.example` 只提供空白配置项。
 

@@ -8,8 +8,7 @@ import MediaGallery, { type MediaItem } from "@/components/MediaGallery";
 export default function Home() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
-  const [generationMode, setGenerationMode] = useState<LaunchData["mode"] | null>(null);
-  const isGenerating = generationMode !== null;
+  const [isGenerating, setIsGenerating] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [redoingUrl, setRedoingUrl] = useState<string | null>(null);
@@ -39,7 +38,7 @@ export default function Home() {
     if (generationRef.current) return;
     const controller = new AbortController();
     generationRef.current = controller;
-    setGenerationMode(data.mode);
+    setIsGenerating(true);
     setError("");
     setLogs([]);
 
@@ -60,7 +59,7 @@ export default function Home() {
         const entry = JSON.parse(line);
         if (entry.type === "media") {
           addMedia([{
-            type: entry.mediaType, url: entry.url, country: entry.region ?? entry.country,
+            type: "image", url: entry.url, country: entry.region ?? entry.country,
             filename: entry.filename, createdAt: entry.createdAt ?? Date.now(), params: entry.params,
           }]);
         }
@@ -95,13 +94,13 @@ export default function Home() {
       }]);
     } finally {
       generationRef.current = null;
-      setGenerationMode(null);
+      setIsGenerating(false);
       setRedoingUrl(null);
     }
   }, [addMedia, loadLibrary]);
 
   const handleCancel = () => generationRef.current?.abort();
-  const onCancel = generationMode === "image" ? handleCancel : undefined;
+  const onCancel = isGenerating ? handleCancel : undefined;
 
   const handleRedo = (item: MediaItem) => {
     if (isGenerating) return;

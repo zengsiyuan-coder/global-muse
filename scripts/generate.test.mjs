@@ -39,7 +39,6 @@ test("local library persists settings, serves new images safely and never loads 
       process: { cwd: () => directory },
       require(id) {
         if (id === "@/lib/generate") return fakeGenerator;
-        if (id === "@/lib/seedance") return {};
         assert.ok(!id.includes("feishu"), "Feishu must remain disconnected");
         if (id.startsWith("@/")) {
           const dependency = modules.get(`src/${id.slice(2)}.ts`);
@@ -68,7 +67,7 @@ test("local library persists settings, serves new images safely and never loads 
     });
     const body = { ...settings, mode: "image", regions: ["asia"], count: 7 };
 
-    for (const invalid of [{ ...body, regions: ["../outside"] }, { ...body, count: 100 }, { ...body, creativity: -1 }]) {
+    for (const invalid of [{ ...body, mode: "video" }, { ...body, regions: ["../outside"] }, { ...body, count: 100 }, { ...body, creativity: -1 }]) {
       assert.equal((await generate.POST(request(invalid))).status, 400);
     }
     assert.equal(calls, 0, "Invalid requests must not reach a paid API");
@@ -186,7 +185,6 @@ test("request abort and stream cancellation stop the backend and queued images",
         } };
         if (id === "@/lib/images") return { isGenerateParams: () => true, imageUrl: filename => filename };
         if (id === "@/data/regionFeatures") return { REGION_LABELS: { asia: "Asia" } };
-        if (id === "@/lib/seedance") return {};
         return require(id);
       },
     });
